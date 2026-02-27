@@ -49,13 +49,8 @@ import { JiraService } from '../../services/jira.service';
         </div>
       </div>
 
-      <div class="issue-actions">
-        <button 
-          class="action-btn" 
-          (click)="onStatusChange()"
-          title="Change status">
-          →
-        </button>
+      <div class="issue-description" *ngIf="issue.description" [title]="issue.description">
+        {{ issue.description }}
       </div>
     </div>
   `,
@@ -65,8 +60,7 @@ import { JiraService } from '../../services/jira.service';
       border: 1px solid #e1e4e8;
       border-radius: 6px;
       padding: 0.75rem;
-      margin-bottom: 0.5rem;
-      cursor: pointer;
+      cursor: grab;
       transition: all 0.2s ease;
       position: relative;
     }
@@ -76,11 +70,7 @@ import { JiraService } from '../../services/jira.service';
       transform: translateY(-1px);
     }
 
-    .issue-card.draggable {
-      cursor: grab;
-    }
-
-    .issue-card.draggable:active {
+    .issue-card:active {
       cursor: grabbing;
     }
 
@@ -127,6 +117,18 @@ import { JiraService } from '../../services/jira.service';
       color: #172b4d;
       margin-bottom: 0.5rem;
       line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .issue-description {
+      font-size: 0.75rem;
+      color: #5e6c84;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
@@ -183,31 +185,17 @@ import { JiraService } from '../../services/jira.service';
       font-size: 0.6875rem;
     }
 
-    .issue-actions {
-      position: absolute;
-      top: 0.5rem;
-      right: 0.5rem;
-      opacity: 0;
-      transition: opacity 0.2s ease;
+    /* Drag and Drop Preview Styles */
+    :host-context(.cdk-drag-preview) {
+      display: block;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      border-radius: 6px;
     }
 
-    .issue-card:hover .issue-actions {
-      opacity: 1;
-    }
-
-    .action-btn {
-      background: none;
-      border: none;
-      color: #5e6c84;
-      cursor: pointer;
-      padding: 0.25rem;
-      border-radius: 3px;
-      font-size: 0.875rem;
-    }
-
-    .action-btn:hover {
+    :host-context(.cdk-drag-placeholder) {
+      opacity: 0.5;
       background: #f4f5f7;
-      color: #172b4d;
+      border: 2px dashed #97a0af;
     }
   `]
 })
@@ -237,16 +225,5 @@ export class IssueCardComponent {
       [IssuePriority.LOWEST]: '↓'
     };
     return icons[priority] || '?';
-  }
-
-  onStatusChange() {
-    // Simple status cycling for demo purposes
-    const statuses = ['todo', 'in_progress', 'in_review', 'done'];
-    const currentIndex = statuses.indexOf(this.issue.status);
-    const nextIndex = (currentIndex + 1) % statuses.length;
-    const newStatus = statuses[nextIndex] as any;
-    
-    this.issue.status = newStatus;
-    this.issueUpdated.emit(this.issue);
   }
 }
